@@ -51,7 +51,6 @@ using STak.TakHub.Infrastructure.Data;
 using STak.TakHub.Infrastructure.Helpers;
 using STak.TakHub.Infrastructure.Identity;
 using STak.TakHub.Models.Settings;
-using STak.TakEngine.Actors;
 using STak.TakEngine.AI;
 using Microsoft.Extensions.Hosting;
 
@@ -94,7 +93,6 @@ namespace STak.TakHub
         {
             s_logger.Debug("Configuring services...");
 
-            ConfigureTakHubServices(services);
             ConfigureDatabaseServices(services);
             ConfigureAuthenticationServices(services);
             ConfigureMvcServices(services);
@@ -181,24 +179,8 @@ namespace STak.TakHub
 
         private void InitializeEngine()
         {
-            var settings = Configuration.GetSection("takHubFramework").Get<TakHubFrameworkSettings>();
-
-            if (settings.UseActorSystem)
-            {
-                string pathName = Path.IsPathRooted(settings.ActorConfigFile) ? settings.ActorConfigFile
-                                : Path.Combine(Program.GetApplicationDirectory(), settings.ActorConfigFile);
-                AkkaSystem.Initialize(File.ReadAllText(pathName), settings.ActorSystemAddress);
-            }
-
             AIConfiguration<TakAIOptions>.Initialize(Configuration);
 
-        }
-
-
-        private void ConfigureTakHubServices(IServiceCollection services)
-        {
-            var frameworkSettings = Configuration.GetSection("takHubFramework");
-            services.Configure<TakHubFrameworkSettings>(frameworkSettings);
         }
 
 

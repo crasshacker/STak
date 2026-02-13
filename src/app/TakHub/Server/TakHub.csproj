@@ -40,7 +40,6 @@
     <ProjectReference Include="..\Core\TakHub.Core.csproj" />
     <ProjectReference Include="..\Infrastructure\TakHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\lib\Engine\Core\TakEngine.csproj" />
-    <ProjectReference Include="..\..\..\lib\Engine\Actors\TakEngine.Actors.csproj" />
     <ProjectReference Include="..\..\..\lib\Engine\Management\TakEngine.Management.csproj" />
     <ProjectReference Include="..\..\..\lib\Interop\Shared\Interop.Shared.csproj" />
   </ItemGroup>
@@ -55,9 +54,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="actorsettings.hocon">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Update="engineappsettings.txt">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>

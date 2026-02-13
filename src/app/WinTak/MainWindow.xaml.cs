@@ -22,7 +22,6 @@ using StickyWindows;
 using StickyWindows.WPF;
 using STak.TakEngine;
 using STak.TakEngine.AI;
-using STak.TakEngine.Actors;
 using STak.TakEngine.Trackers;
 using STak.TakEngine.Management;
 using STak.TakEngine.Extensions;
@@ -52,8 +51,6 @@ namespace STak.WinTak
         private static bool     AllowUnsafeOperations    => UIAppConfig.Behavior.AllowUnsafeOperations;
         private static bool     UseVerbosePtnNotation    => UIAppConfig.Behavior.UseVerbosePtnNotation;
         private static bool     UseMirroringGame         => UIAppConfig.Framework.UseMirroringGame;
-        private static bool     UseActorSystem           => UIAppConfig.Framework.UseActorSystem;
-        private static string   ActorSystemAddress       => UIAppConfig.Framework.ActorSystemAddress;
         private static string[] WinGameSounds            => UIAppConfig.Sounds.WinGame;
         private static string[] LoseGameSounds           => UIAppConfig.Sounds.LoseGame;
         private static string[] DrawGameSounds           => UIAppConfig.Sounds.DrawGame;
@@ -201,11 +198,6 @@ namespace STak.WinTak
             MoveAnimation.AnimationTimeChanged += HandleMoveAnimationTimeChanged;
 
             InitializeAIOptions();
-
-            if (UseActorSystem)
-            {
-                InitializeActorSystem();
-            }
         }
 
 
@@ -305,10 +297,9 @@ namespace STak.WinTak
 
             var builder = builderType switch
             {
-                GameBuilderType.LocalDirect => (GameBuilder) new GameBuilder(trackerBuilder, mirrorGame, dispatcher),
-                GameBuilderType.LocalActor  => (GameBuilder) new ActorGameBuilder(trackerBuilder, mirrorGame, dispatcher),
-                GameBuilderType.Remote      => (GameBuilder) new HubGameBuilder(trackerBuilder, hubClient, dispatcher),
-                _                           => null
+                GameBuilderType.Direct => (GameBuilder) new GameBuilder   (trackerBuilder, mirrorGame, dispatcher),
+                GameBuilderType.Remote => (GameBuilder) new HubGameBuilder(trackerBuilder, hubClient,  dispatcher),
+                _                      => null
             };
 
             builder.GameConstructed += OnGameConstructed;
@@ -320,10 +311,7 @@ namespace STak.WinTak
 
         private GameBuilder CreateGameBuilder(bool isRemote = false)
         {
-            var builderType = isRemote       ? GameBuilderType.Remote
-                            : UseActorSystem ? GameBuilderType.LocalActor
-                                             : GameBuilderType.LocalDirect;
-
+            var builderType = isRemote ? GameBuilderType.Remote : GameBuilderType.Direct;
             return CreateGameBuilder(builderType, UseMirroringGame, this, isRemote ? m_takHubClient : null);
         }
 
@@ -536,17 +524,6 @@ namespace STak.WinTak
             foreach (string aiName in TakAI.GetAINames())
             {
                 TakAI.GetAI(aiName).Options = AIConfiguration<TakAIOptions>.Get(aiName);
-            }
-        }
-
-
-        private static void InitializeActorSystem()
-        {
-            string akkaConfigPath = Path.Combine(App.GetApplicationDirectory(), c_akkaConfigFileName);
-
-            if (File.Exists(akkaConfigPath))
-            {
-                AkkaSystem.Initialize(File.ReadAllText(akkaConfigPath), ActorSystemAddress);
             }
         }
 
@@ -1681,20 +1658,9 @@ namespace STak.WinTak
                                                                               IDispatcher dispatcher = null)
             {
                 //
-                // NOTES:
-                //
-                // 1. When using the non-actor based local game (i.e., Game rather than ActorBasedGame or HubGame)
-                //    we don't strictly need to use a dispatching tracker, as tracking calls will be made on the
-                //    same UI thread on which calls to the game's methods are made.  However, we currently always
-                //    use a dispatching tracker for consistency as well as robustness in the face of future code
-                //    updates which would necessitate the asynchronous dispatching of calls.
-                //
-                // 2. Remote games require a mirroring game (and thus a mirroring tracker), while local games (both
-                //    "direct" and actor-based games) do not.  There is no point in not using a mirroring game for
-                //    remote games, as it would requ1ire that every game status query would result in a remote call
-                //    to the hub.  A similar argument can be made against not using a mirroring game with actor-based
-                //    games as well; however, while not using a mirroring game so is supported by the ActorBasedGame
-                //    class, non-mirroring actor-based games are not recommended due to the performance hit.
+                // NOTE: Remote games require a mirroring game (and thus a mirroring tracker), while local games
+		// 	 do not.  There is no point in not using a mirroring game for remote games, as it would
+		// 	 requ1ire that every game status query would result in a remote call to the hub.
                 //
 
                 IGameActivityTracker tracker;

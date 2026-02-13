@@ -11,9 +11,13 @@ namespace STak.WinTak
     [Target("DebugLogWindow")]
     public class DebugLogWindowTarget : TargetWithLayout
     {
-        [RequiredParameter]
         public LogWindow LogWindow { get; set; }
         public LogLevel  LogLevel  { get; set; } = LogLevel.Off;
+
+
+        public DebugLogWindowTarget()
+        {
+        }
 
 
         public DebugLogWindowTarget(LogWindow logWindow)
@@ -34,7 +38,8 @@ namespace STak.WinTak
 
         public void Register()
         {
-            Target.Register(Name, GetType());
+            // Target.Register(Name, GetType());
+            LogManager.Setup().SetupExtensions(s => s.RegisterTarget<DebugLogWindowTarget>(Name));
             Layout="${longdate} [${processid}] [${threadid}] ${level:uppercase=true}"
                                            + " ${logger:shortName=true} - ${message}\n";
             LogManager.Configuration.LoggingRules.Add(new LoggingRule("*", LogLevel.Debug, this));

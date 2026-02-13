@@ -13,7 +13,6 @@ using STak.TakHub.Core.Interfaces.Hubs;
 using STak.TakHub.Interop;
 using STak.TakEngine;
 using STak.TakEngine.AI;
-using STak.TakEngine.Actors;
 using STak.TakEngine.Trackers;
 using STak.TakEngine.Management;
 
@@ -33,12 +32,10 @@ namespace STak.TakHub.Core.Hubs
         private readonly GameManager               m_gameManager;
         private readonly HubActivityNotifier       m_notifier;
         private readonly IGameHubContext           m_hubContext;
-        private readonly bool                      m_useActorSystem;
         private int                                m_aiConnectionIdNonce;
 
 
-        public HubGameService(IGameHubContext hubContext, GameManager gameManager,
-                                        IOptions<TakHubFrameworkSettings> options)
+        public HubGameService(IGameHubContext hubContext, GameManager gameManager)
         {
             m_hubContext  = hubContext;
             m_gameManager = gameManager;
@@ -46,8 +43,6 @@ namespace STak.TakHub.Core.Hubs
             m_tables      = new ConcurrentSet<GameTable>();
             m_invites     = new ConcurrentSet<GameInvite>();
             m_attendees   = new ConcurrentSet<Attendee>();
-
-            m_useActorSystem = (bool) options.Value.UseActorSystem;
 
             // Have AI players to use the animation speed specified by their opponent.
             Player.MoveAnimationTime = (p) => GetMoveAnimationTime(p);
@@ -588,9 +583,8 @@ namespace STak.TakHub.Core.Hubs
             if (player1.IsHuman) { await m_hubContext.AddToGroup(player1Id, groupName); }
             if (player2.IsHuman) { await m_hubContext.AddToGroup(player2Id, groupName); }
 
-            var builderType = m_useActorSystem ? GameBuilderType.LocalActor : GameBuilderType.LocalDirect;
             TrackerBuilder trackerBuilder = new TrackerBuilder(m_hubContext);
-            GameBuilder gameBuilder = CreateGameBuilder(builderType, trackerBuilder);
+            GameBuilder gameBuilder = new GameBuilder(trackerBuilder, false);
             IGame game = m_gameManager.CreateGame(gameBuilder, prototype);
 
             // Attach computer players (only) directly to the event raising tracker.
@@ -602,19 +596,6 @@ namespace STak.TakHub.Core.Hubs
             var attendee1 = GetAttendeeForConnection(player1Id);
             var attendee2 = GetAttendeeForConnection(player2Id);
             return new GameTable(game, gameType, attendee1, attendee2);
-        }
-
-
-        private GameBuilder CreateGameBuilder(GameBuilderType builderType, TrackerBuilder trackerBuilder)
-        {
-            var builder = builderType switch
-            {
-                GameBuilderType.LocalDirect => new GameBuilder(trackerBuilder, false),
-                GameBuilderType.LocalActor  => new ActorGameBuilder(trackerBuilder),
-                _                           => null
-            };
-
-            return builder;
         }
 
 

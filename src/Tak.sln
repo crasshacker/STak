@@ -11,8 +11,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TakHub.Core", "app\TakHub\C
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TakEngine", "lib\Engine\Core\TakEngine.csproj", "{070A59ED-2E2E-4694-96F0-8FB60DCCD6CD}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TakEngine.Actors", "lib\Engine\Actors\TakEngine.Actors.csproj", "{3D8F2427-ECB4-4B6F-A9C4-8D9BB278AE65}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Interop.Client", "lib\Interop\Client\Interop.Client.csproj", "{0C22B787-3680-4617-8C7B-19858B0BDDC8}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Interop.Shared", "lib\Interop\Shared\Interop.Shared.csproj", "{2FFAEC92-E58C-400C-8A02-87BA440826CB}"
@@ -27,8 +25,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TakTool", "app\TakTool\TakT
 	ProjectSection(ProjectDependencies) = postProject
 		{070A59ED-2E2E-4694-96F0-8FB60DCCD6CD} = {070A59ED-2E2E-4694-96F0-8FB60DCCD6CD}
 	EndProjectSection
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ActorHost", "app\ActorHost\ActorHost.csproj", "{C5003FB6-B298-43E7-9373-B547D710D6FA}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TakEngine.Management", "lib\Engine\Management\TakEngine.Management.csproj", "{74C3BB6D-DAE2-4394-94B7-FA9646C1F9E8}"
 EndProject

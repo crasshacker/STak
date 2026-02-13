@@ -26,7 +26,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\lib\Engine\Core\TakEngine.csproj" />
-    <ProjectReference Include="..\..\lib\Engine\Actors\TakEngine.Actors.csproj" />
     <ProjectReference Include="..\..\lib\Engine\Management\TakEngine.Management.csproj" />
     <ProjectReference Include="..\..\lib\Interop\Client\Interop.Client.csproj" />
     <ProjectReference Include="..\..\lib\Interop\Shared\Interop.Shared.csproj" />
