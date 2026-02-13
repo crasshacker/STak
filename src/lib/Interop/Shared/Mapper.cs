@@ -3,6 +3,9 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Collections.Generic;
 using AutoMapper;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
 
 namespace STak.TakHub.Interop
 {
@@ -19,7 +22,7 @@ namespace STak.TakHub.Interop
                 cfg.CreateMap<double, TimeSpan>().ConvertUsing(d => TimeSpan.FromMilliseconds(d));
 
                 cfg.AddProfile<TakHubMappingProfile>();
-            });
+            }, NullLoggerFactory.Instance);
 
             try
             {

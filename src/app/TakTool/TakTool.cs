@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Diagnostics;
 using System.CommandLine;
-using System.CommandLine.NamingConventionBinder;
+using System.CommandLine.Parsing;
 using STak.TakEngine;
 using STak.TakEngine.AI;
 using STak.TakEngine.Extensions;
@@ -17,52 +17,130 @@ namespace STak.TakTool
 {
     static class Program
     {
-        private static Option[] MoveOptions = new Option[]
-        {
-            new Option<string> ("--ai-name",          () => "Dinkum Thinkum",     "The name of the AI to make the move."),
-            new Option<int>    ("--ai-search-depth",  () => 4,                    "The search depth used by the AI."),
-            new Option<int>    ("--ai-thinking-time", () => 0,                    "The maximum per-move thinking time."),
-            new Option<int>    ("--board-size",       () => 5,                    "The size of the game board."),
-            new Option<bool>   ("--verbose",          () => false,                "Produce verbose output.")
-        };
-
         private static Option[] BattleOptions = new Option[]
         {
-            new Option<string> ("--name",              () => "DT_vs_TE",           "The name to assign the battle."),
+	    new Option<string>("--name")
+	    {
+		Description = "The name to assign the battle.",
+		DefaultValueFactory = parseResult => "DT_vs_TE"
+	    },
+	    new Option<string>("--ai1-name")
+	    {
+		Description = "Name of player 1 AI.",
+		DefaultValueFactory = parseResult => "Dinkum Thinkum"
+	    },
+	    new Option<int>("--ai1-search-depth")
+	    {
+		Description = "Search depth used by player 1 AI.",
+		DefaultValueFactory = parseResult => 4
+	    },
+	    new Option<int>("--ai1-thinking-time")
+	    {
+		Description = "Maximum thinking time for player 1 AI.",
+		DefaultValueFactory = parseResult => 0
+	    },
+	    new Option<string>("--ai2-name")
+	    {
+		Description = "Name of player 2 AI.",
+		DefaultValueFactory = parseResult => "The Experiment"
+	    },
+	    new Option<int>("--ai2-search-depth")
+	    {
+		Description = "Search depth used by player 2 AI.",
+		DefaultValueFactory = parseResult => 4
+	    },
+	    new Option<int>("--ai2-thinking-time")
+	    {
+		Description = "Maximum thinking time for player 2 AI.",
+		DefaultValueFactory = parseResult => 0
+	    },
+	    new Option<int>("--board-size")
+	    {
+		Description = "Size of the game board.",
+		DefaultValueFactory = parseResult => 5
+	    },
+	    new Option<int>("--game-count")
+	    {
+		Description = "Number of games in the competition.",
+		DefaultValueFactory = parseResult => 1
+	    },
+	    new Option<int>("--random-seed")
+	    {
+		Description = "Random number generator seed value.",
+		DefaultValueFactory = parseResult => 0
+	    },
+	    new Option<bool>("--force")
+	    {
+		Description = "Force overwrite of existing result files.",
+		DefaultValueFactory = parseResult => false
+	    },
+	    new Option<bool>("--verbose")
+	    {
+		Description = "Produce verbose output.",
+		DefaultValueFactory = parseResult => false
+	    }
+	};
 
-            new Option<string> ("--ai1-name",          () => "Dinkum Thinkum",     "Name of player 1 AI."),
-            new Option<int>    ("--ai1-search-depth",  () => 4,                    "Search depth used by player 1 AI."),
-            new Option<int>    ("--ai1-thinking-time", () => 0,                    "Maximum thinking time for player 1 AI."),
 
-            new Option<string> ("--ai2-name",          () => "The Experiment",     "Name of player 2 AI."),
-            new Option<int>    ("--ai2-search-depth",  () => 4,                    "Search depth used by player 2 AI."),
-            new Option<int>    ("--ai2-thinking-time", () => 0,                    "Maximum thinking time for player 1 AI."),
-
-            new Option<int>    ("--board-size",        () => 5,                    "Size of the game board."),
-            new Option<int>    ("--game-count",        () => 1,                    "Number of games in the competition."),
-            new Option<int>    ("--random-seed",       () => 0,                    "Random number generator seed value."),
-            new Option<bool>   ("--force",             () => false,                "Force overwrite of existing result files."),
-            new Option<bool>   ("--verbose",           () => false,                "Produce verbose output.")
-        };
-
-
-        static void Main(string[] args)
+        private static Option[] MoveOptions = new Option[]
         {
-            var root   = new RootCommand("root");
-            var battle = new Command("battle");
-            var move   = new Command("move");
+	    new Option<string>("--ai-name")
+	    {
+		Description = "The name of the AI to make the move.",
+		DefaultValueFactory = parseResult => "Dinkum Thinkum"
+	    },
+	    new Option<int>("--ai-search-depth")
+	    {
+		Description = "The search depth used by the AI.",
+		DefaultValueFactory = parseResult => 4
+	    },
+	    new Option<int>("--ai-thinking-time")
+	    {
+		Description = "The maximum per-move thinking time.",
+		DefaultValueFactory = parseResult => 0
+	    },
+	    new Option<int>("--board-size")
+	    {
+		Description = "The size of the game board.",
+		DefaultValueFactory = parseResult => 5
+	    },
+	    new Option<string>("--board-state")
+	    {
+		Description = "The board state (file path or PTN string).",
+		DefaultValueFactory = parseResult => null
+	    },
+	    new Option<bool>("--verbose")
+	    {
+		Description = "Produce verbose output.",
+		DefaultValueFactory = parseResult => false
+	    }
+	};
+
+
+        static int Main(string[] args)
+        {
+            var root = new RootCommand("TakTool - AI battle and move analysis tool");
+
+            var battle = new Command("battle", "Run AI battles");
+            var move = new Command("move", "Get AI move for a position");
 
             foreach (var option in BattleOptions) { battle.Add(option); }
             foreach (var option in MoveOptions  ) { move  .Add(option); }
 
-            battle.Handler = CommandHandler.Create((BattleOptionsBag options) => DoBattle(options));
-            move  .Handler = CommandHandler.Create((MoveOptionsBag   options) => DoMove  (options));
-
             root.Add(battle);
             root.Add(move);
 
-            root.Handler = CommandHandler.Create(() => {});
-            root.Invoke(args);
+            var parseResult = root.Parse(args);
+
+            var battleOptionsBag = new BattleOptionsBag(BattleOptions, parseResult);
+            var moveOptionsBag   = new MoveOptionsBag  (MoveOptions  , parseResult);
+
+            battle.SetAction(parseResult => DoBattle(battleOptionsBag));
+            move.SetAction  (parseResult => DoMove  (moveOptionsBag  ));
+
+            parseResult.Invoke();
+
+            return 0;
         }
 
 
@@ -467,6 +545,16 @@ namespace STak.TakTool
 
         private class MoveOptionsBag : OptionsBag
         {
+            public MoveOptionsBag(Option[] options, ParseResult parseResult)
+            {
+                AIName       = parseResult.GetValue<string>(options.FirstOrDefault(option => option.Name == "--ai-name"         ) as Option<string>);
+                SearchDepth  = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--ai-search-depth" ) as Option<int>   );
+                ThinkingTime = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--ai-thinking-time") as Option<int>   );
+                BoardState   = parseResult.GetValue<string>(options.FirstOrDefault(option => option.Name == "--board-state"     ) as Option<string>);
+                Verbose      = parseResult.GetValue<bool>  (options.FirstOrDefault(option => option.Name == "--verbose"         ) as Option<bool>  );
+            }
+
+
             public string AIName       { get; set; }
             public int    SearchDepth  { get; set; }
             public int    ThinkingTime { get; set; }
@@ -477,6 +565,26 @@ namespace STak.TakTool
 
         private class BattleOptionsBag : OptionsBag
         {
+            public BattleOptionsBag(Option[] options, ParseResult parseResult)
+            {
+                Name            = parseResult.GetValue<string>(options.FirstOrDefault(option => option.Name == "--name"             ) as Option<string>);
+
+                AI1Name         = parseResult.GetValue<string>(options.FirstOrDefault(option => option.Name == "--ai1-name"         ) as Option<string>);
+                AI1SearchDepth  = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--ai1-search-depth" ) as Option<int>   );
+                AI1ThinkingTime = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--ai1-thinking-time") as Option<int>   );
+
+                AI2Name         = parseResult.GetValue<string>(options.FirstOrDefault(option => option.Name == "--ai2-name"         ) as Option<string>);
+                AI2SearchDepth  = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--ai2-search-depth" ) as Option<int>   );
+                AI2ThinkingTime = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--ai2-thinking-time") as Option<int>   );
+
+                BoardSize       = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--board-size"       ) as Option<int>   );
+                GameCount       = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--game-count"       ) as Option<int>   );
+                RandomSeed      = parseResult.GetValue<int>   (options.FirstOrDefault(option => option.Name == "--random-seed"      ) as Option<int>   );
+                Force           = parseResult.GetValue<bool>  (options.FirstOrDefault(option => option.Name == "--force"            ) as Option<bool>  );
+                Verbose         = parseResult.GetValue<bool>  (options.FirstOrDefault(option => option.Name == "--verbose"          ) as Option<bool>  );
+            }
+
+
             public string Name            { get; set; }
 
             public string AI1Name         { get; set; }

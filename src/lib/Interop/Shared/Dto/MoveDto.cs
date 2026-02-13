@@ -1,15 +1,13 @@
 using System;
-using MessagePack;
 using STak.TakEngine;
 
 namespace STak.TakHub.Interop.Dto
 {
     [Serializable]
-    [MessagePackObject]
     public class MoveDto
     {
-        [Key(0)] public StoneMoveDto StoneMoveDto { get; set; }
-        [Key(1)] public StackMoveDto StackMoveDto { get; set; }
+        public StoneMoveDto StoneMoveDto { get; set; }
+        public StackMoveDto StackMoveDto { get; set; }
 
 
         public MoveDto()

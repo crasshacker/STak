@@ -8,8 +8,7 @@ namespace STak.TakHub.Client
     public enum SignalRProtocol
     {
         SystemTextJson,
-        NewtonsoftJson,
-        MessagePack
+        NewtonsoftJson
     }
 
 

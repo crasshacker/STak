@@ -1,6 +1,5 @@
 #define NEWTONSOFT_JSON_SERIALIZATION
 #define SYSTEMTEXT_JSON_SERIALIZATION
-#define MESSAGEPACK_SERIALIZATION
 
 using System;
 using System.IO;
@@ -29,12 +28,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Options;
-using Microsoft.OpenApi.Models;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using AutoMapper;
 using NLog;
-using Swashbuckle.AspNetCore.Swagger;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 #if NEWTONSOFT_JSON_SERIALIZATION
@@ -103,7 +100,6 @@ namespace STak.TakHub
             ConfigureMvcServices(services);
             ConfigureSignalRServices(services);
             ConfigureIdentityServices(services);
-            ConfigureSwaggerServices(services);
             ConfigureTypeMappingServices(services);
 
             s_logger.Debug("Service configuration complete.");
@@ -148,7 +144,7 @@ namespace STak.TakHub
                 builder.Run(async context =>
                 {
                     context.Response.StatusCode = (int) HttpStatusCode.InternalServerError;
-                    context.Response.Headers.Add("Access-Control-Allow-Origin", "*");
+                    context.Response.Headers.Append("Access-Control-Allow-Origin", "*");
 
                     var error = context.Features.Get<IExceptionHandlerFeature>();
                     if (error != null)
@@ -163,9 +159,6 @@ namespace STak.TakHub
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-
-                app.UseSwagger();
-                app.UseSwaggerUI(c => { c.SwaggerEndpoint("/swagger/v1/swagger.json", "TakHub V1"); });
             }
 
             app.UseRouting();
@@ -318,7 +311,7 @@ namespace STak.TakHub
                     {
                         if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
                         {
-                            context.Response.Headers.Add("Token-Expired", "true");
+                            context.Response.Headers.Append("Token-Expired", "true");
                         }
                         return Task.CompletedTask;
                     }
@@ -342,29 +335,7 @@ namespace STak.TakHub
         {
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(a => a.ManifestModule.Name.StartsWith("STak.TakHub")).ToArray();
-            services.AddAutoMapper(assemblies);
-        }
-
-
-        private static void ConfigureSwaggerServices(IServiceCollection services)
-        {
-            services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "TakHub", Version = "v1" });
-                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-                {
-                    Description = "Please insert JWT with Bearer into field",
-                    In          = ParameterLocation.Header,
-                    Type        = SecuritySchemeType.ApiKey,
-                    Name        = "Authorization"
-                });
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecurityScheme { Scheme = "Bearer" }, Array.Empty<string>()
-                    }
-                });
-            });
+            services.AddAutoMapper(cfg => { }, assemblies);
         }
 
 
@@ -416,16 +387,6 @@ namespace STak.TakHub
                 {
                     options.PayloadSerializerSettings.TypeNameHandling = TypeNameHandling.All;
                     options.PayloadSerializerSettings.ContractResolver = resolver;
-                });
-            }
-#endif
-
-#if MESSAGEPACK_SERIALIZATION
-            if (protocol == "MessagePack")
-            {
-                signalR.AddMessagePackProtocol(options =>
-                {
-                    options.SerializerOptions = MessagePack.MessagePackSerializerOptions.Standard;
                 });
             }
 #endif

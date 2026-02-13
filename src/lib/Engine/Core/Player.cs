@@ -27,7 +27,7 @@ namespace STak.TakEngine
         public const int Two  =  1;
 
         public int      Id       { get; private  set; }
-        public string   Name     { get; private  set; }
+        public string   Name     { get; set; }
         public ITakAI   AI       { get; private  set; }
         public bool     WasAI    { get; private  set; }
         public bool     IsAI     { get; internal set; }
@@ -48,10 +48,9 @@ namespace STak.TakEngine
         protected IBasicGame Game { get; set; }
 
 
-        // For MessagePack.
         public Player()
-        {
-        }
+	{
+	}
 
 
         public Player(string playerName, bool isRemote = false)

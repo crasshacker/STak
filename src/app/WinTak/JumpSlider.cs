@@ -54,9 +54,9 @@ namespace STak.WinTak
             {
                 if (m_autoToolTip == null)
                 {
-                    var field = typeof(Slider).GetField("_autoToolTip", BindingFlags.NonPublic
+                    var tipField = typeof(Slider).GetField("_autoToolTip", BindingFlags.NonPublic
                                                                       | BindingFlags.Instance);
-                    m_autoToolTip = field.GetValue(this) as ToolTip;
+                    m_autoToolTip = tipField.GetValue(this) as ToolTip;
                 }
                 return m_autoToolTip;
             }

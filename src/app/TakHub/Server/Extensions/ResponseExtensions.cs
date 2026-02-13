@@ -7,8 +7,8 @@ namespace STak.TakHub.Extensions
     {
         public static void AddApplicationError(this HttpResponse response, string message)
         {
-            response.Headers.Add("Application-Error", Strings.RemoveAllNonPrintableCharacters(message));
-            response.Headers.Add("access-control-expose-headers", "Application-Error"); // CORS
+            response.Headers.Append("Application-Error", Strings.RemoveAllNonPrintableCharacters(message));
+            response.Headers.Append("access-control-expose-headers", "Application-Error"); // CORS
         }
     }
 }
