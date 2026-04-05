@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net7.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -20,13 +20,12 @@
     <None Remove="TakHubWindow.xaml" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.103" />
-    <PackageReference Include="NodaTime" Version="3.1.5" />
+    <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.129" />
+    <PackageReference Include="NodaTime" Version="3.2.3" />
     <!-- <PackageReference Include="ModernWpfUI" /> -->
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\lib\Engine\Core\TakEngine.csproj" />
-    <ProjectReference Include="..\..\lib\Engine\Actors\TakEngine.Actors.csproj" />
     <ProjectReference Include="..\..\lib\Engine\Management\TakEngine.Management.csproj" />
     <ProjectReference Include="..\..\lib\Interop\Client\Interop.Client.csproj" />
     <ProjectReference Include="..\..\lib\Interop\Shared\Interop.Shared.csproj" />

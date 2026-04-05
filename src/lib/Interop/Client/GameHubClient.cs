@@ -1,6 +1,5 @@
 #define NEWTONSOFT_JSON_SERIALIZATION
 #define SYSTEMTEXT_JSON_SERIALIZATION
-#define MESSAGEPACK_SERIALIZATION
 
 using System;
 using System.Text;
@@ -442,7 +441,12 @@ namespace STak.TakHub.Client
                             var tokenInfo = await authenticator.Authenticate();
                             return tokenInfo.Token;
                         };
-                    });
+                    })
+		    .AddJsonProtocol(options =>
+		    {
+			// Needed in order for System.Text.Json to deserialize properly.
+			options.PayloadSerializerOptions.PropertyNameCaseInsensitive = true;
+		    });
 
                 if (reconnect)
                 {
@@ -460,7 +464,6 @@ namespace STak.TakHub.Client
                         break;
                     }
 #endif
-
 #if NEWTONSOFT_JSON_SERIALIZATION
                     case SignalRProtocol.NewtonsoftJson:
                     {
@@ -469,17 +472,6 @@ namespace STak.TakHub.Client
                             options.PayloadSerializerSettings.TypeNameHandling = TypeNameHandling.All;
                             options.PayloadSerializerSettings.ContractResolver = new DefaultContractResolver
                                                                      { IgnoreSerializableAttribute = false };
-                        });
-                        break;
-                    }
-#endif
-
-#if MESSAGEPACK_SERIALIZATION
-                    case SignalRProtocol.MessagePack:
-                    {
-                        builder = builder.AddMessagePackProtocol(options =>
-                        {
-                            options.SerializerOptions = MessagePack.MessagePackSerializerOptions.Standard;
                         });
                         break;
                     }

@@ -95,8 +95,7 @@ namespace STak.TakHub
               .AddJsonFile($"appsettings.{env}.json", optional: true, reloadOnChange: true)
               .Build();
 
-            LogManager.Configuration = new NLogLoggingConfiguration(config.GetSection("nlog"));
-            NLog.Web.NLogBuilder.ConfigureNLog(LogManager.Configuration);
+            NLog.LogManager.Setup().LoadConfigurationFromAppSettings();
         }
 
 

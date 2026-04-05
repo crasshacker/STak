@@ -64,32 +64,12 @@
         // If true, WinTak creates a second game object as a sort of cache, and whenever a move is made in
         // the actual game, it is mirrored on this mirrored game.  This allows game state queries to be
         // answered locally using the mirror game rather than having to make remote calls to the real game
-        // running on a TakHub server, or to an actor-based game.
+        // running on a TakHub server.
         //
         // In the case of a local human vs. AI game, setting this to false will improve performance ever so
         // slightly, but almost certainly not enough to notice.  Leaving this value set to true is recommended.
         //
-        "useMirroringGame" : true,
-
-        //
-        // useActorSystem
-        //
-        // If true, games are implemented using Akka.NET actors, otherwise they are not.  This is intended for
-        // possible use by the TakHub server, in order to host games in a separate process than the TakHub server
-        // itself (or on a different computer or computers altogether).  This option is only supported by WinTak
-        // to aid in debugging the actor code; it should generally not be changed from the default of false.
-        //
-        "useActorSystem" : false,
-
-        //
-        // actorSystemAddress
-        //
-        // If useActorSystem is true, game instances are encapsulated within actors that communicate via message
-        // passing.  By default the actors are hosted by an actor system running within WinTak itself.  However,
-        // they can be hosted in a different process or on a different machine altogether, by running a suitable
-        // game actor hosting application and pointing actorSystemAddress to the actor system running within it.
-        //
-        "actorSystemAddress" : null     // Example: "akka.tcp://takgamehost@localhost:49152"
+        "useMirroringGame" : true
     },
 
     "behavior" :

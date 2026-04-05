@@ -4,13 +4,13 @@
         //
         // protocol
         //
-        // The protocol to be used in WinTak-to-TakHub SignalR communications.  Options are "SystemTextJson",
-        // "NewtonsoftJson", and "MessagePack".
+        // The protocol to be used in WinTak-to-TakHub SignalR communications.  Options are "SystemTextJson" and
+        // "NewtonsoftJson".
         //
-        "protocol" : "MessagePack",
+        "protocol" : "SystemTextJson",
 
         //
-        // serveerTimeout
+        // serverTimeout
         //
         // The amount of time a TakHub connection can be idle before timing out and closing.
         //

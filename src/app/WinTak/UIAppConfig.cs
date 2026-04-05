@@ -53,8 +53,6 @@ namespace STak.WinTak
         public class FrameworkSettings
         {
             public bool   UseMirroringGame   { get; set; }
-            public bool   UseActorSystem     { get; set; }
-            public string ActorSystemAddress { get; set; }
         }
 
 

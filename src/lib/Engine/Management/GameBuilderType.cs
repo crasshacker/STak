@@ -4,8 +4,7 @@ namespace STak.TakEngine.Management
 {
     public enum GameBuilderType
     {
-        LocalDirect,
-        LocalActor,
+        Direct,
         Remote
     }
 }

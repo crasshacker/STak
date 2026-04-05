@@ -9,6 +9,9 @@ LOCAL/
 # NOTES/
 # TEMP/
 
+# GitHub
+.github
+
 # VS Code
 .ionide
 
